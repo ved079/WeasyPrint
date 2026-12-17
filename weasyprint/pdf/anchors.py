@@ -128,7 +128,7 @@ def _get_human_name(form, element, input_name):
     return element.get('name', '')
 
 
-def add_forms(forms, matrix, pdf, page, resources, stream, font_map):
+def add_forms(forms, matrix, pdf, page, resources, stream, font_map, radio_groups):
     """Include form inputs in PDF."""
     if not forms or not any(forms.values()):
         return
@@ -149,7 +149,6 @@ def add_forms(forms, matrix, pdf, page, resources, stream, font_map):
         (form, box, rectangle)
         for form, inputs in forms.items()
         for box, rectangle in inputs]
-    radio_groups = collections.defaultdict(dict)
     forms = collections.defaultdict(dict)
     for i, (form, box, rectangle) in enumerate(inputs_with_forms):
         element = box.element
@@ -190,8 +189,10 @@ def add_forms(forms, matrix, pdf, page, resources, stream, font_map):
             })
             checked_stream.set_color(style['color'])
             if input_type == 'radio':
-                if input_name not in radio_groups[form]:
-                    radio_groups[form][input_name] = group = pydyf.Dictionary({
+                # A form split across pages has different boxes for the same element.
+                group_key = (form.element if form is not None else None, input_name)
+                if group_key not in radio_groups:
+                    radio_groups[group_key] = group = pydyf.Dictionary({
                         'FT': '/Btn',
                         'Ff': (1 << (15 - 1)) + (1 << (16 - 1)),  # NoToggle & Radio
                         'T': pydyf.String(input_name),
@@ -202,7 +203,7 @@ def add_forms(forms, matrix, pdf, page, resources, stream, font_map):
                     })
                     pdf.add_object(group)
                     pdf.catalog['AcroForm']['Fields'].append(group.reference)
-                group = radio_groups[form][input_name]
+                group = radio_groups[group_key]
                 px, py = rx / sqrt(pi), ry / sqrt(pi)
                 checked_stream.move_to(cx + rx, cy)
                 checked_stream.curve_to(cx + rx, cy + py, cx + px, cy + ry, cx, cy + ry)

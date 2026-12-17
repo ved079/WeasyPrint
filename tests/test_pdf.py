@@ -906,6 +906,10 @@ def test_pdf_tags_table_headers():
      ['/Btn', '/V /Off', '/AS /Off', '/Ff 49152']),
     ('<input checked type="radio" name="foo" value="value">',
      ['/Btn', '/T (foo)', '/V /0', '/AS /0']),
+    ('<form style="display: block"><input type="radio" name="foo" value="v0">'
+     '<div style="break-before: page">'
+     '<input checked type="radio" name="foo" value="v1"></div></form>',
+     ['/Opt [(v0) (v1)]', '/V /1', '/AS /Off', '/AS /1']),
     ('<form><input type="radio" name="foo" value="v0"></form>'
      '<form><input checked type="radio" name="foo" value="v1"></form>',
      ['/Btn', '/AS /0', '/V /0', '/AS /Off', '/V /Off']),

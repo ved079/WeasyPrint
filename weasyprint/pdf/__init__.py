@@ -173,6 +173,7 @@ def generate_pdf(document, zoom, **options):
     page_links_and_anchors = list(resolve_links(document.pages))
 
     annot_files = {}
+    radio_groups = {}
     pdf_pages, page_streams = [], []
     for page_number, (page, links_and_anchors) in enumerate(
             zip(document.pages, page_links_and_anchors)):
@@ -219,7 +220,7 @@ def generate_pdf(document, zoom, **options):
             compress)
         add_forms(
             page.forms, matrix, pdf, pdf_page, resources, stream,
-            document.font_config.font_map)
+            document.font_config.font_map, radio_groups)
         page.paint(stream, scale)
 
         # Bleed
